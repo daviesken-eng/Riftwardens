@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Riftwardens</title>
-<meta name="claude:search" content="Riftwardens is a sci-fi fantasy tower defense game for phones, played in portrait with touch. You place and upgrade five arcane-tech towers along a glowing road to stop creatures pouring out of a rift, across 25 waves with a boss every fifth wave, then an endless mode. Neon colors on a deep space background, six maps, no downloads needed.">
+<meta name="claude:search" content="Riftwardens is a sci-fi fantasy tower defense game for phones, played in portrait with touch. You place and upgrade five arcane-tech towers along a glowing road to stop creatures pouring out of a rift, across 25 waves with a boss every fifth wave, then an endless mode. Neon colors on a deep space background, eight maps, no downloads needed.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -125,12 +125,11 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .tagline{font-size:14px;font-weight:600;color:var(--muted);text-align:center;max-width:30ch;line-height:1.35;margin:0 0 14px}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:420px}
 .maps .big{grid-column:1/-1}
-.mapcard{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:7px 8px 7px 7px;border-radius:14px;
+.mapcard{display:flex;align-items:center;gap:9px;min-width:0;text-align:left;padding:6px 8px 6px 6px;border-radius:14px;
   background:var(--panel);border:1px solid var(--line)}
 .mapcard:active{transform:scale(.985)}
-.mapcard canvas{width:57px;height:76px;border-radius:9px;flex:none;border:1px solid var(--c)}
+.mapcard canvas{width:48px;height:64px;border-radius:9px;flex:none;border:1px solid var(--c)}
 .mapcard .mc-name{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);line-height:1}
-.mapcard .mc-tag{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.2}
 .mapcard .mc-meta{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
 .pill{font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   border-radius:99px;padding:3px 8px;border:1px solid var(--line);color:var(--ink)}
@@ -311,6 +310,12 @@ const MAPS = [
   { id: 'verge', name: 'Frozen Verge', tag: 'Three long lanes', level: 'Normal', hp: 1,
     sky: ['#04142e', '#0a2a4e'], nebula: ['#9fe8ff', '#3d7aff', '#e8f6ff'], edge: '#9fe8ff', road: '#0c2044',
     paths: [[[1, 0], [1, 10], [4, 10], [4, 1], [7, 1], [7, 11]]] },
+  { id: 'stair', name: 'Amethyst Stair', tag: 'Steps down, then a hook back', level: 'Normal', hp: 1,
+    sky: ['#10082e', '#220a4c'], nebula: ['#b08cff', '#7a3dff', '#3df5ff'], edge: '#b08cff', road: '#1c1048',
+    paths: [[[1, 0], [1, 2], [3, 2], [3, 4], [5, 4], [5, 6], [7, 6], [7, 10], [1, 10], [1, 6], [3, 6], [3, 8]]] },
+  { id: 'halo', name: 'Rose Halo', tag: 'One wide ring around the field', level: 'Normal', hp: 0.82,
+    sky: ['#1a0624', '#2c0a3c'], nebula: ['#ff7ad9', '#ff3d8e', '#b08cff'], edge: '#ff7ad9', road: '#300c3a',
+    paths: [[[3, 0], [3, 1], [1, 1], [1, 10], [7, 10], [7, 1], [5, 1]]] },
   { id: 'spiral', name: 'Ember Spiral', tag: 'Coils in toward the core', level: 'Tough', hp: 1.25,
     sky: ['#1c0614', '#2c0a30'], nebula: ['#ff7a2e', '#ff3d6e', '#ffd23d'], edge: '#ff9a3d', road: '#36102c',
     paths: [[[4, 0], [4, 1], [1, 1], [1, 10], [7, 10], [7, 3], [3, 3], [3, 8], [5, 8], [5, 5]]] },
@@ -1411,8 +1416,9 @@ function renderTitle() {
   for (const m of MAPS) {
     const b = document.createElement('button');
     b.className = 'mapcard'; b.style.setProperty('--c', m.edge);
+    b.setAttribute('aria-label', `${m.name}, ${m.level}. ${m.tag}.`);
     const rec = best[m.id] | 0;
-    b.innerHTML = `<canvas width="198" height="264"></canvas><div><div class="mc-name">${m.name}</div><div class="mc-tag">${m.tag}</div>
+    b.innerHTML = `<canvas width="198" height="264"></canvas><div><div class="mc-name">${m.name}</div>
       <div class="mc-meta"><span class="pill">${m.level}</span>${rec ? `<span class="pill gold">${rec >= FINAL_WAVE ? 'Won · ' + rec : 'Best ' + rec}</span>` : ''}</div></div>`;
     const g = b.firstChild.getContext('2d');
     const sky = g.createLinearGradient(0, 0, 0, 264); sky.addColorStop(0, m.sky[0]); sky.addColorStop(1, m.sky[1]);
