@@ -11,4 +11,8 @@ The whole game is `index.html`. It has no dependencies and loads nothing from th
    Android: in Chrome, open the menu, then "Add to Home screen" or "Install app".
 3. Launch it from the home screen. It now starts with no connection.
 
-`sw.js` keeps the offline copy and `manifest.webmanifest` describes the home-screen app. After changing the game, raise the cache name in `sw.js` so phones pick up the new version.
+`sw.js` keeps the offline copy and `manifest.webmanifest` describes the home-screen app.
+
+## Updating
+
+After changing the game, raise `VERSION` near the top of the script in `index.html`. Installed copies fetch the page fresh whenever they have a connection, and an open copy compares its `VERSION` with the hosted one when it comes back to the front, then reloads on the title screen. The version is shown at the bottom of the title screen.

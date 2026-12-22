@@ -142,6 +142,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .howto{width:100%;max-width:420px;margin:16px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.4;color:var(--muted);font-weight:600;
   display:flex;flex-direction:column;gap:5px}
 .howto b{color:var(--ink)}
+.version{margin:14px 0 0;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:.75}
 .endtitle{font-family:var(--display);font-weight:800;font-size:clamp(44px,15vw,72px);letter-spacing:.1em;text-transform:uppercase;line-height:.95;text-align:center;
   text-shadow:-3px 0 var(--cyan),3px 0 var(--magenta);text-wrap:balance}
 .endtitle.lost{text-shadow:-3px 0 var(--danger),3px 0 var(--ember)}
@@ -196,6 +197,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
       <li><b>Upgrade:</b> tap a tower you placed. Each one has three levels.</li>
       <li><b>Bosses</b> arrive every fifth wave, each with its own trick. <b>Nova</b> is your emergency strike.</li>
     </ul>
+    <p class="version" id="version"></p>
   </section>
 
   <section class="screen center" id="scr-pause" hidden>
@@ -238,6 +240,7 @@ const store = {
 };
 
 // ---------- game data ----------
+const VERSION = '1.3';   // shown on the title screen; installed copies compare it with the hosted one
 const COLS = 9, ROWS = 12;
 const START_CRYSTALS = 200, START_LIVES = 20, FINAL_WAVE = 25, NOVA_CD = 40;
 
@@ -390,6 +393,7 @@ const game = {
   armed: null, selected: null, novaCd: 0, spawnN: 0,
 };
 let lastSave = null;
+let updateReady = null, lastUpdateCheck = 0;   // a newer hosted version waiting to load; when we last looked
 const SAVE_KEY = 'riftwardens.save.v1', BEST_KEY = 'riftwardens.best.v1', MUTE_KEY = 'riftwardens.mute.v1';
 
 function setMap(id) {
@@ -1402,7 +1406,7 @@ function showBanner(title, sub, boss) {
 }
 function showScreen(id) {
   for (const s of ['scr-title', 'scr-pause', 'scr-end']) $(s).hidden = s !== id;
-  if (id === 'scr-title') { game.phase = 'title'; renderTitle(); }
+  if (id === 'scr-title') { game.phase = 'title'; renderTitle(); applyUpdate(); }
 }
 function renderTitle() {
   const wrap = $('maps'), best = store.get(BEST_KEY, {}), save = store.get(SAVE_KEY, null);
@@ -1511,12 +1515,39 @@ try {
     if (hot.ready) hot.ready(restore); else restore(hot.data);
   }
 } catch {}
-// When hosted on its own address, install as an offline home-screen app.
+// When hosted on its own address, install as an offline home-screen app and keep it up to date.
+// A newer hosted copy is picked up when the app is opened or brought back to the front,
+// and applied on the title screen so a run in progress is never interrupted.
+function applyUpdate() {
+  if (!updateReady || game.phase !== 'title') return;
+  try {
+    if (sessionStorage.getItem('riftwardens.reloaded') === updateReady) return;   // never reload twice for one version
+    sessionStorage.setItem('riftwardens.reloaded', updateReady);
+  } catch { return; }
+  location.reload();
+}
+async function checkForUpdate() {
+  if (Date.now() - lastUpdateCheck < 60000) return;
+  lastUpdateCheck = Date.now();
+  try {
+    const res = await fetch('index.html', { cache: 'no-store' });
+    if (!res.ok) return;
+    const found = /const VERSION = '([^']+)'/.exec(await res.text());
+    if (found && found[1] !== VERSION) { updateReady = found[1]; applyUpdate(); }
+  } catch {}
+}
+$('version').textContent = 'Version ' + VERSION;
 try {
   if (window.top === window.self && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.appendChild(link);
     const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'icon-180.png'; document.head.appendChild(icon);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(reg => document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); }))
+        .catch(() => {});
+    }
+    setTimeout(checkForUpdate, 2500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
   }
 } catch {}
 // Test hook for balance checks.

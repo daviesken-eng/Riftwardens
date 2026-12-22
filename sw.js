@@ -1,9 +1,16 @@
 // Keeps a copy of the game on the device so it opens with no connection.
-const CACHE = 'riftwardens-v3';
+// The game page itself is fetched fresh whenever there is a connection, so updates
+// show up on the next launch; the saved copy is only used when the network is
+// missing or too slow.
+const CACHE = 'riftwardens-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', event => {
   event.waitUntil(
@@ -12,16 +19,33 @@ self.addEventListener('activate', event => {
       .then(() => self.clients.claim())
   );
 });
-// Answer from the saved copy first, and refresh it in the background when online.
+
+function keep(event, url, res) {
+  if (res.ok) { const copy = res.clone(); event.waitUntil(caches.open(CACHE).then(c => c.put(url, copy))); }
+  return res;
+}
+// The page: network first, saved copy after 3.5 seconds or when offline.
+async function pageFirst(event) {
+  const url = event.request.url;
+  const fresh = fetch(url, { cache: 'no-cache' }).then(res => keep(event, url, res));
+  event.waitUntil(fresh.catch(() => {}));
+  const quick = await Promise.race([fresh.catch(() => null), new Promise(done => setTimeout(() => done(null), 3500))]);
+  if (quick && quick.ok) return quick;
+  return (await caches.match(url, { ignoreSearch: true })) || fresh;
+}
+// Icons and the manifest: saved copy first, refreshed in the background.
+async function savedFirst(event) {
+  const url = event.request.url;
+  const hit = await caches.match(url, { ignoreSearch: true });
+  const fresh = fetch(event.request).then(res => keep(event, url, res));
+  event.waitUntil(fresh.catch(() => {}));
+  return hit || fresh;
+}
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then(hit => {
-      const fresh = fetch(event.request).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(event.request, copy)); }
-        return res;
-      }).catch(() => hit);
-      return hit || fresh;
-    })
-  );
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  event.respondWith(isPage ? pageFirst(event) : savedFirst(event));
 });
