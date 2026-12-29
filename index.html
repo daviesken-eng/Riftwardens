@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rift Arcade</title>
-<meta name="claude:search" content="Rift Arcade is the front page for a small set of neon sci-fi fantasy phone games that play offline: Riftwardens, a tower defense game, and Sunspark, a brick breaker. Each game has a large card with a live animated scene and the player's progress; tap one to play.">
+<meta name="claude:search" content="Rift Arcade is the front page for a small set of neon sci-fi fantasy phone games that play offline: Riftwardens (tower defense), Sunspark (brick breaker), Voidswarm (survivor arena) and Prismway (light puzzle). Each game has a card with a live animated scene and the player's progress; tap one to play.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <style>
 :root{
   /* Rift Arcade: a dark hall with one live window per game. One dark world, no light theme.
-     Layout: wordmark / full-width game windows that share the height left over. */
+     Layout: wordmark / a two by two wall of game windows that share the height left over. */
   --void:#0a0618; --panel:#150e36; --line:#3d3088; --ink:#f5efff; --muted:#aaa0dc;
   --cyan:#3df5ff; --magenta:#ff3df0; --gold:#ffd23d;
   --display:"Avenir Next Condensed","Futura","Arial Narrow","Roboto Condensed",sans-serif;
@@ -29,21 +29,21 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);font-fami
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{background:radial-gradient(90% 45% at 50% 0%,#3a1a78,transparent),var(--void)}
 #app{min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
-  padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 16px)}
+  padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
 h1{margin:0;font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:1;letter-spacing:.06em;font-size:clamp(34px,11.4vw,58px);text-align:center;
   text-shadow:-2px 0 var(--cyan),2px 0 var(--magenta),0 0 26px rgba(122,61,255,.8)}
-#games{flex:1;display:flex;flex-direction:column;gap:14px}
-.game{position:relative;flex:1;min-height:240px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:22px;overflow:hidden;
+#games{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
+.game{position:relative;min-height:272px;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;border-radius:20px;overflow:hidden;
   border:1.5px solid var(--c);color:var(--ink);text-decoration:none;background:var(--panel);box-shadow:0 0 24px color-mix(in srgb,var(--c) 28%,transparent);transition:transform .12s}
 .game:active{transform:scale(.98)}
 .game:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .game canvas{position:absolute;inset:0;width:100%;height:100%}
-.info{position:relative;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(10,6,24,.86) 42%)}
-.game h2{margin:0;font-family:var(--display);font-weight:800;font-size:34px;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:var(--c)}
+.info{position:relative;padding:40px 12px 12px;background:linear-gradient(transparent,rgba(10,6,24,.86) 42%)}
+.game h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(16px,4.9vw,27px);letter-spacing:.02em;text-transform:uppercase;line-height:1;color:var(--c)}
 .kind{margin:3px 0 0;font-size:14px;font-weight:600}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px}
-.prog{font-size:13px;font-weight:600;color:#cfc6f0;line-height:1.3}
-.play{flex:none;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:#120a2a;background:var(--c);border-radius:11px;padding:9px 18px}
+.foot{margin-top:5px}
+.prog{display:flex;min-height:34px;font-size:13px;font-weight:600;color:#cfc6f0;line-height:1.3}
+.play{display:block;text-align:center;margin-top:8px;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:#120a2a;background:var(--c);border-radius:11px;padding:10px 8px}
 footer{text-align:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 </style>
 </head>
@@ -61,6 +61,16 @@ footer{text-align:center;font-family:var(--display);font-weight:700;font-size:12
       <div class="info"><h2>Sunspark</h2><p class="kind">Brick breaker</p>
         <div class="foot"><span class="prog" id="pr-sunspark"></span><span class="play" id="pl-sunspark">Play</span></div></div>
     </a>
+    <a class="game" href="voidswarm/index.html" style="--c:#8dff5a">
+      <canvas id="cv-voidswarm" aria-hidden="true"></canvas>
+      <div class="info"><h2>Voidswarm</h2><p class="kind">Survivor arena</p>
+        <div class="foot"><span class="prog" id="pr-voidswarm"></span><span class="play" id="pl-voidswarm">Play</span></div></div>
+    </a>
+    <a class="game" href="prismway/index.html" style="--c:#ff7ad9">
+      <canvas id="cv-prismway" aria-hidden="true"></canvas>
+      <div class="info"><h2>Prismway</h2><p class="kind">Light puzzle</p>
+        <div class="foot"><span class="prog" id="pr-prismway"></span><span class="play" id="pl-prismway">Play</span></div></div>
+    </a>
   </main>
   <footer id="version"></footer>
 </div>
@@ -76,11 +86,17 @@ function showProgress() {
   const run = read('riftwardens.save.v1'), best = read('riftwardens.best.v1') || {};
   const won = Object.keys(WARDEN_MAPS).filter(k => best[k] >= 25).length, top = Math.max(0, ...Object.values(best).map(Number).filter(Number.isFinite));
   const live = run && WARDEN_MAPS[run.map];
-  $('pr-wardens').textContent = live ? `In progress: ${live}, wave ${(run.wave | 0) + 1}` : won ? `${won} of 8 maps won` : top ? `Best: wave ${top} of 25` : '8 maps, 5 bosses';
+  $('pr-wardens').textContent = live ? `${live}, wave ${(run.wave | 0) + 1}` : won ? `${won} of 8 maps won` : top ? `Best: wave ${top} of 25` : '8 maps, 5 bosses';
   $('pl-wardens').textContent = live ? 'Continue' : 'Play';
   const sp = read('sunspark.save.v1'), stars = sp && sp.stars ? Object.values(sp.stars).map(Number) : [], done = stars.filter(s => s > 0).length;
-  $('pr-sunspark').textContent = done ? `Level ${Math.min(25, done + 1)} of 25, ${stars.reduce((a, b) => a + b, 0)} of 75 stars` : '25 levels, 5 bosses';
+  $('pr-sunspark').textContent = done ? `${done} of 25 levels, ${stars.reduce((a, b) => a + b, 0)} stars` : '25 levels, 5 bosses';
   $('pl-sunspark').textContent = done ? 'Continue' : 'Play';
+  const vs = read('voidswarm.save.v1') || {}, vr = read('voidswarm.run.v1'), time = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  $('pr-voidswarm').textContent = vr && vr.level ? `Level ${vr.level}, ${time(vr.t)} in` : vs.wins ? `Runs won: ${vs.wins}` : vs.best ? `Best run: ${time(vs.best)}` : '5 wardens, 5 bosses';
+  $('pl-voidswarm').textContent = vr && vr.level ? 'Continue' : 'Play';
+  const pw = read('prismway.save.v1'), ps = pw && pw.stars ? Object.values(pw.stars).map(Number).filter(s => s > 0) : [];
+  $('pr-prismway').textContent = ps.length ? `${ps.length} of 60 puzzles, ${ps.reduce((a, b) => a + b, 0)} stars` : '60 puzzles, no timer';
+  $('pl-prismway').textContent = ps.length ? 'Continue' : 'Play';
 }
 showProgress();
 addEventListener('pageshow', showProgress);
@@ -101,30 +117,30 @@ function glow(g, x, y, r, color, a) {
 function poly(g, p) { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); }
 function hex(g, r) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i / 6 * TAU; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }
 
-// A scene is drawn 360 units wide; h is its height in the same units.
+// A scene is drawn 240 units wide; h is its height in the same units.
 class Scene {
   constructor(id, sky, haze) { this.cv = $(id); this.g = this.cv.getContext('2d'); this.sky = sky; this.haze = haze; this.h = 0; new ResizeObserver(() => this.size()).observe(this.cv); this.size(); }
   size() {
     const r = this.cv.getBoundingClientRect(); if (!r.width) return;
-    const d = Math.min(devicePixelRatio || 1, 2.5); this.cv.width = r.width * d; this.cv.height = r.height * d; this.k = this.cv.width / 360; this.h = this.cv.height / this.k; this.setup(); this.draw(0);
+    const d = Math.min(devicePixelRatio || 1, 2.5); this.cv.width = r.width * d; this.cv.height = r.height * d; this.k = this.cv.width / 240; this.h = this.cv.height / this.k; this.setup(); this.draw(0);
   }
   back() {
     const g = this.g; g.setTransform(this.k, 0, 0, this.k, 0, 0);
-    const s = g.createLinearGradient(0, 0, 0, this.h); s.addColorStop(0, this.sky[0]); s.addColorStop(1, this.sky[1]); g.fillStyle = s; g.fillRect(0, 0, 360, this.h);
-    glow(g, 60, 30, 220, this.haze[0], 0.3); glow(g, 320, this.h * 0.6, 240, this.haze[1], 0.28);
+    const s = g.createLinearGradient(0, 0, 0, this.h); s.addColorStop(0, this.sky[0]); s.addColorStop(1, this.sky[1]); g.fillStyle = s; g.fillRect(0, 0, 240, this.h);
+    glow(g, 40, 30, 180, this.haze[0], 0.3); glow(g, 210, this.h * 0.6, 200, this.haze[1], 0.28);
   }
 }
 
 // --- Riftwardens: creatures walk the road, spires shoot them ---
 class Wardens extends Scene {
   setup() {
-    const y1 = 42, y2 = Math.min(128, this.h * 0.45);
-    this.pts = [[-20, y1], [276, y1], [276, y2], [84, y2], [84, this.h + 20]]; this.segs = []; this.len = 0;
+    const y1 = 38, y2 = Math.min(140, this.h * 0.36);
+    this.pts = [[-20, y1], [186, y1], [186, y2], [54, y2], [54, this.h + 20]]; this.segs = []; this.len = 0;
     for (let i = 0; i < 4; i++) { const [a, b] = this.pts[i], [c, d] = this.pts[i + 1], l = Math.hypot(c - a, d - b); this.segs.push([a, b, (c - a) / l, (d - b) / l, l, this.len]); this.len += l; }
-    this.spires = [{ x: 180, y: (y1 + y2) / 2, c: '#3df5ff', cd: 0 }, { x: 324, y: y2 - 8, c: '#ff3df0', cd: 0.6 }, { x: 40, y: y2 - 8, c: '#ff7a2e', cd: 1 }];
+    this.spires = [{ x: 112, y: (y1 + y2) / 2, c: '#3df5ff', cd: 0 }, { x: 132, y: y2 + 46, c: '#ff3df0', cd: 0.6 }, { x: 30, y: (y1 + y2) / 2, c: '#ff7a2e', cd: 1 }];
     this.foes = Array.from({ length: 7 }, (_, i) => ({ d: -i * 58 + 210, c: i % 3 ? '#8dff5a' : '#ff7ad9', hp: 3 })); this.fx = [];
   }
-  pos(d) { for (const [x, y, dx, dy, l, s] of this.segs) if (d <= s + l) return [x + dx * (d - s), y + dy * (d - s), Math.atan2(dy, dx)]; return [84, this.h + 30, 0]; }
+  pos(d) { for (const [x, y, dx, dy, l, s] of this.segs) if (d <= s + l) return [x + dx * (d - s), y + dy * (d - s), Math.atan2(dy, dx)]; return [54, this.h + 30, 0]; }
   draw(dt) {
     const g = this.g; this.back(); g.lineJoin = g.lineCap = 'round';
     for (const [w, c] of [[37, rgba('#3df5ff', 0.9)], [32, '#161048']]) { g.beginPath(); this.pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
@@ -146,10 +162,10 @@ class Wardens extends Scene {
 
 // --- Sunspark: a spark clears a small wall by itself ---
 class Sunspark extends Scene {
-  setup() { this.base = Math.max(120, this.h - 138); this.b = { x: 180, y: this.base - 40, dx: 0.5, dy: -0.86 }; this.px = 180; this.trail = []; this.fx = []; this.fill(); }
+  setup() { this.base = Math.max(130, this.h - 238); this.b = { x: 120, y: this.base - 40, dx: 0.5, dy: -0.86 }; this.px = 120; this.trail = []; this.fx = []; this.fill(); }
   fill() {
     const c = ['#3df5ff', '#ff3df0', '#ffd23d', '#8dff5a']; this.br = [];
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) if (r < 3 || i % 2 === 0) this.br.push({ x: 20 + i * 40, y: 26 + r * 19, c: c[r] });
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) if (r < 3 || i % 2 === 0) this.br.push({ x: 20 + i * 40, y: 26 + r * 19, c: c[r] });
   }
   draw(dt) {
     const g = this.g, b = this.b; this.back();
@@ -157,10 +173,10 @@ class Sunspark extends Scene {
       const s = 215 * dt / 4; b.x += b.dx * s; let hit = this.br.find(q => Math.abs(b.x - q.x) < 24 && Math.abs(b.y - q.y) < 13); if (hit) { b.dx *= -1; b.x += b.dx * s; }
       b.y += b.dy * s; const h2 = !hit && this.br.find(q => Math.abs(b.x - q.x) < 24 && Math.abs(b.y - q.y) < 13); if (h2) { b.dy *= -1; b.y += b.dy * s; hit = h2; }
       if (hit) { this.br = this.br.filter(q => q !== hit); this.fx.push({ x: hit.x, y: hit.y, c: hit.c, t: 0 }); }
-      if (b.x < 7) b.dx = Math.abs(b.dx); if (b.x > 353) b.dx = -Math.abs(b.dx); if (b.y < 7) b.dy = Math.abs(b.dy);
+      if (b.x < 7) b.dx = Math.abs(b.dx); if (b.x > 233) b.dx = -Math.abs(b.dx); if (b.y < 7) b.dy = Math.abs(b.dy);
       if (b.y > this.base - 12 && b.dy > 0) { const a = Math.random() * 1.7 - 0.85; b.dx = Math.sin(a); b.dy = -Math.cos(a); if (this.br.length < 5) this.fill(); }
     }
-    this.px += (Math.max(40, Math.min(320, b.x)) - this.px) * Math.min(1, dt * 9);
+    this.px += (Math.max(40, Math.min(200, b.x)) - this.px) * Math.min(1, dt * 9);
     for (const q of this.br) { const x = q.x - 18.5, y = q.y - 8; poly(g, [x + 4, y, x + 33, y, x + 37, y + 4, x + 37, y + 12, x + 33, y + 16, x + 4, y + 16, x, y + 12, x, y + 4]); g.fillStyle = q.c; g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x + 6, y + 1, 25, 4); g.fillStyle = 'rgba(10,6,24,.25)'; g.fillRect(x + 4, y + 11, 29, 5); }
     for (const f of this.fx) { f.t += dt * 2.6; glow(g, f.x, f.y, 24 + f.t * 22, f.c, 1 - f.t); } this.fx = this.fx.filter(f => f.t < 1);
     if (dt) { this.trail.push([b.x, b.y]); if (this.trail.length > 12) this.trail.shift(); }
@@ -169,7 +185,46 @@ class Sunspark extends Scene {
     const x = this.px, y = this.base; glow(g, x, y + 8, 46, '#3df5ff', 0.5); poly(g, [x - 40, y - 2, x - 32, y - 6, x + 32, y - 6, x + 40, y - 2, x + 26, y + 7, x - 26, y + 7]); g.fillStyle = '#3df5ff'; g.fill(); g.fillStyle = '#fff6cf'; poly(g, [x, y - 5, x + 5, y, x, y + 5, x - 5, y]); g.fill();
   }
 }
-const scenes = [new Wardens('cv-wardens', ['#070a2c', '#1a0a44'], ['#1fd6ff', '#ff3df0']), new Sunspark('cv-sunspark', ['#1c0a24', '#2a0e34'], ['#ff7a2e', '#ff3df0'])];
+// --- Voidswarm: a warden holds the middle while the swarm closes in ---
+class Voidswarm extends Scene {
+  setup() { this.cy = Math.max(84, (this.h - 150) / 2); this.foes = Array.from({ length: 11 }, (_, i) => this.spawn({}, 60 + i * 11)); this.shots = []; this.fx = []; this.cd = 0; this.spin = 0; }
+  spawn(f, d) { const a = Math.random() * TAU; return Object.assign(f, { x: 120 + Math.cos(a) * (d || 175), y: this.cy + Math.sin(a) * (d || 175), v: 17 + Math.random() * 14, c: ['#8dff5a', '#8dff5a', '#ff7ad9', '#b08cff'][Math.floor(Math.random() * 4)] }); }
+  pop(f) { this.fx.push({ x: f.x, y: f.y, c: f.c, t: 0 }); this.spawn(f); }
+  draw(dt) {
+    const g = this.g, X = 120, Y = this.cy; this.back(); g.lineJoin = 'round'; g.strokeStyle = 'rgba(141,255,90,.16)'; g.lineWidth = 1.2;
+    for (const [x, y, r] of [[40, 50, 20], [205, Y + 48, 26], [58, Y + 78, 15], [190, 28, 14]]) { g.save(); g.translate(x, y); hex(g, r); g.stroke(); hex(g, r * 0.5); g.stroke(); g.restore(); }
+    this.spin += dt * 2.6; this.cd -= dt;
+    for (const f of this.foes) {
+      const dx = X - f.x, dy = Y - f.y, d = Math.hypot(dx, dy) || 1; f.d = d; f.x += dx / d * f.v * dt; f.y += dy / d * f.v * dt; if (d < 50 && dt) { this.pop(f); continue; }
+      g.save(); g.translate(f.x, f.y); g.rotate(Math.atan2(dy, dx)); poly(g, [12, 0, 1, 9, -10, 6, -6, 0, -10, -6, 1, -9]); g.fillStyle = f.c; g.fill(); g.fillStyle = 'rgba(10,6,24,.85)'; g.fillRect(1, -4, 4, 8); g.restore();
+    }
+    if (this.cd <= 0 && dt) { const t = this.foes.filter(f => f.d < 125).sort((a, b) => a.d - b.d)[0]; if (t) { const l = Math.hypot(t.x - X, t.y - Y); this.shots.push({ x: X, y: Y, dx: (t.x - X) / l, dy: (t.y - Y) / l, t: 0 }); this.cd = 0.42; } }
+    for (const s of this.shots) { s.t += dt; s.x += s.dx * 260 * dt; s.y += s.dy * 260 * dt; const f = this.foes.find(q => Math.hypot(q.x - s.x, q.y - s.y) < 13); if (f) { this.pop(f); s.t = 9; } glow(g, s.x, s.y, 12, '#3df5ff', 1); g.beginPath(); g.arc(s.x, s.y, 3, 0, TAU); g.fillStyle = '#fff'; g.fill(); }
+    this.shots = this.shots.filter(s => s.t < 0.8);
+    for (let i = 0; i < 3; i++) { const a = this.spin + i / 3 * TAU, x = X + Math.cos(a) * 42, y = Y + Math.sin(a) * 42; glow(g, x, y, 17, '#ffd23d', 0.8); g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); poly(g, [11, 0, 0, 4.5, -8, 0, 0, -4.5]); g.fillStyle = '#fff0a8'; g.fill(); g.restore(); }
+    glow(g, X, Y, 40, '#3df5ff', 0.5); g.save(); g.translate(X, Y + Math.sin(this.spin * 2)); g.scale(1.15, 1.15);
+    poly(g, [-2, -8, -14, 13, -5, 11, 0, 14, 6, 11, 5, -6]); g.fillStyle = '#2a1866'; g.fill(); poly(g, [-6, -4, 6, -4, 8, 10, -7, 10]); g.fillStyle = '#ece6ff'; g.fill(); g.fillStyle = '#3df5ff'; g.fillRect(-7, 3, 14.5, 2.6);
+    g.beginPath(); g.moveTo(-9, -5); g.quadraticCurveTo(-11, -20, 1, -20); g.quadraticCurveTo(11, -19, 10, -5); g.closePath(); g.fill(); g.beginPath(); g.ellipse(3, -10.5, 6, 5.2, 0, 0, TAU); g.fillStyle = '#0a0618'; g.fill(); g.fillStyle = '#fff'; g.fillRect(1, -12.5, 2.4, 4); g.fillRect(5.4, -12.5, 2.4, 4); g.restore();
+    for (const f of this.fx) { f.t += dt * 2.4; glow(g, f.x, f.y, 18 + f.t * 20, f.c, 1 - f.t); } this.fx = this.fx.filter(f => f.t < 1);
+  }
+}
+
+// --- Prismway: a prism splits the light, and two mirrors keep turning ---
+class Prismway extends Scene {
+  setup() { this.t = this.t || 0; this.row = Math.min(48, Math.max(30, (this.h - 160) / 5)); this.m = [{ a: 0, on: 1 }, { a: 0, on: 1 }]; this.lit = [1, 1, 1]; }
+  draw(dt) {
+    const g = this.g, S = this.row, at = (c, r) => [24 + c * 48, 8 + S * (r + 0.5)]; this.back(); this.t += dt; const beat = Math.floor(this.t / 1.5) % 4; this.m[0].on = beat === 1 || beat === 2 ? 0 : 1; this.m[1].on = beat >= 2 ? 0 : 1; g.lineCap = g.lineJoin = 'round';
+    for (let c = 0; c < 5; c++) for (let r = 0; r < 5; r++) { const [x, y] = at(c, r); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(x - 21, y - S / 2 + 3, 42, S - 6); }
+    const beam = (c, ...p) => { g.globalCompositeOperation = 'lighter'; for (const [w, a] of [[15, 0.16], [7, 0.5], [2.4, 1]]) { g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...q)); g.lineWidth = w; g.strokeStyle = w < 3 ? '#ffffff' : rgba(c, a); g.stroke(); } g.globalCompositeOperation = 'source-over'; };
+    const mid = at(2, 2), L = at(0, 2), R = at(4, 2), end = (c, on) => on ? at(c, 0) : [at(c, 0)[0], 8 + S * 5]; beam('#fff3cf', at(2, 4), mid); beam('#ffd23d', mid, at(2, 0)); beam('#ff3df0', mid, L, end(0, this.m[0].on)); beam('#3df5ff', mid, R, end(4, this.m[1].on));
+    [[L, 45, -45], [R, -45, 45]].forEach(([p, up, down], i) => { const m = this.m[i], to = (m.on ? up : down) * Math.PI / 180; if (!dt) m.a = to; m.a += (to - m.a) * Math.min(1, dt * 12); g.save(); g.translate(...p); g.beginPath(); g.arc(0, 0, 18, 0, TAU); g.fillStyle = '#140d33'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#ff7ad9'; g.stroke(); g.rotate(m.a); g.fillStyle = '#cfeaff'; g.fillRect(-15, -2.8, 30, 5.6); g.restore(); });
+    [[0, '#ff3df0', 4, this.m[0].on], [2, '#ffd23d', 6, 1], [4, '#3df5ff', 3, this.m[1].on]].forEach(([c, col, n, on], i) => { this.lit[i] += (on - this.lit[i]) * Math.min(1, dt * 8); const a = this.lit[i], [x, y] = at(c, 0); glow(g, x, y, 34, col, a); g.beginPath(); for (let k = 0; k < n; k++) { const q = -Math.PI / 2 + k / n * TAU; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(q) * 14, y + Math.sin(q) * 14); } g.closePath(); g.fillStyle = a > 0.3 ? rgba(col, a) : '#140d33'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = a > 0.5 ? '#fff' : col; g.stroke(); });
+    g.save(); g.translate(...mid); poly(g, [0, -17, 17, 12, -17, 12]); const q = g.createLinearGradient(-17, 0, 17, 0); q.addColorStop(0, '#ff3df0'); q.addColorStop(0.5, '#ffd23d'); q.addColorStop(1, '#3df5ff'); g.fillStyle = q; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); g.restore();
+    const s = at(2, 4); glow(g, ...s, 40, '#ffd23d', 0.95); g.beginPath(); g.arc(...s, 11, 0, TAU); g.fillStyle = '#fff6cf'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = '#ffb03d'; g.stroke();
+  }
+}
+const scenes = [new Wardens('cv-wardens', ['#070a2c', '#1a0a44'], ['#1fd6ff', '#ff3df0']), new Sunspark('cv-sunspark', ['#1c0a24', '#2a0e34'], ['#ff7a2e', '#ff3df0']),
+  new Voidswarm('cv-voidswarm', ['#06140f', '#160c38'], ['#8dff5a', '#3d7aff']), new Prismway('cv-prismway', ['#12062a', '#260a3c'], ['#b08cff', '#ff3df0'])];
 
 // Reduced motion keeps the scenes as still pictures.
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

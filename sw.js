@@ -2,9 +2,9 @@
 // Pages and scripts are fetched fresh whenever there is a connection, so updates
 // show up on the next launch; the saved copy is only used when the network is
 // missing or too slow.
-const CACHE = 'riftwardens-v5';
+const CACHE = 'riftwardens-v6';
 const FILES = ['./', 'index.html', 'shell.js', 'wardens/index.html', 'sunspark/index.html',
-  'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+  'voidswarm/index.html', 'prismway/index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

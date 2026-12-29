@@ -1,7 +1,7 @@
 // Shared by the portal and every game: home-screen install, offline copy, and updates.
 // Raise VERSION with every release; installed copies compare it with the hosted one.
 (() => {
-  const VERSION = '2.0';
+  const VERSION = '3.0';
   const root = new URL('.', document.currentScript.src).href;
   let hosted = false;
   try { hosted = window.top === window.self && (location.protocol === 'https:' || location.hostname === 'localhost'); } catch {}

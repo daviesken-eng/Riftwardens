@@ -4,6 +4,8 @@ Neon sci-fi fantasy games for phones, played in portrait with touch. They instal
 
 - **Riftwardens** (`wardens/`): tower defense. Eight maps, 25 waves, a boss every fifth wave, then endless mode.
 - **Sunspark** (`sunspark/`): brick breaker. 25 levels in five worlds, a boss every fifth level.
+- **Voidswarm** (`voidswarm/`): survivor arena. Steer with one thumb, weapons fire themselves, a boss every 90 seconds, about eight minutes a run. Five wardens and a workshop of lasting upgrades.
+- **Prismway** (`prismway/`): light puzzle. 60 puzzles in five worlds, no timer.
 
 `index.html` is the front page. Each game is a single HTML file with no dependencies.
 
@@ -19,6 +21,10 @@ Neon sci-fi fantasy games for phones, played in portrait with touch. They instal
 Raise `VERSION` in `shell.js` with every release. Installed copies fetch pages fresh whenever they have a connection, and an open copy compares its version with the hosted one when it comes back to the front, then reloads on a title screen. The version is shown at the bottom of each title screen.
 
 The `VERSION` comment at the top of `index.html` is only for copies installed before the front page existed (1.3). Keep it.
+
+## Prismway puzzles
+
+The 60 boards are built by `node tools/make-prismway-levels.js`, which uses the game's own light rules to prove each one can be solved. Add `--check` to test the current boards without changing them. Rebuilding replaces every board, so players' stars would no longer match.
 
 ## Adding a game
 

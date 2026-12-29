@@ -1,7 +1,7 @@
 {
   "name": "Rift Arcade",
   "short_name": "Rift Arcade",
-  "description": "Neon sci-fi fantasy games that play offline: Riftwardens tower defense and Sunspark brick breaker.",
+  "description": "Neon sci-fi fantasy games that play offline: tower defense, brick breaker, survivor arena and light puzzles.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prismway</title>
+<meta name="claude:search" content="Prismway is a calm sci-fi fantasy light puzzle for phones, played in portrait with taps. You turn mirrors, splitters and prisms to guide a beam from the Sun Core to every crystal, across 60 puzzles in five worlds with no timer. Neon beams on a deep space background.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rift Arcade">
+<meta name="theme-color" content="#0a0618">
+<script src="../shell.js"></script>
+<style>
+:root{
+  /* Prismway: the quiet room of the arcade. Dark glass, white light, three pure colors. One dark world, no light theme.
+     Layout: slim HUD / the board, as large as it fits / three tools. */
+  --void:#0a0618; --panel:#150e36; --panel-2:#221850; --line:#3d3088; --ink:#f5efff; --muted:#aaa0dc;
+  --cyan:#3df5ff; --magenta:#ff3df0; --gold:#ffd23d; --violet:#b08cff;
+  --display:"Avenir Next Condensed","Futura","Arial Narrow","Roboto Condensed",sans-serif;
+  --body:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--void);color:var(--ink);font-family:var(--body);
+  overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{display:flex;align-items:center;gap:10px;height:50px;padding:6px 12px;flex:none;font-family:var(--display);font-weight:800;letter-spacing:.06em}
+#h-name{flex:1;text-align:center;font-size:18px;text-transform:uppercase;white-space:nowrap}
+#h-name small{display:block;font-size:12px;color:var(--muted);letter-spacing:.1em}
+.hbtn{min-width:76px;height:38px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+#h-moves{min-width:76px;text-align:right;font-size:13px;color:var(--muted);text-transform:uppercase}
+#h-moves b{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
+#stage{position:relative;flex:1;min-height:0}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#tip{flex:none;min-height:42px;padding:0 20px;text-align:center;font-size:14px;font-weight:600;line-height:1.35;color:#d9cdf5;text-wrap:balance;display:flex;align-items:center;justify-content:center}
+#dock{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 12px 12px}
+#dock button{min-height:50px;border-radius:13px;background:var(--panel);border:1px solid var(--line);font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase}
+#dock button:disabled{opacity:.4}
+#b-hint{border-color:var(--gold)!important;color:var(--gold)}
+
+.screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  background:radial-gradient(110% 50% at 50% 0%,rgba(90,70,220,.55),rgba(10,6,24,.97) 85%),rgba(10,6,24,.9);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.home{align-self:flex-start;flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px 0 10px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.logo{font-family:var(--display);font-weight:800;text-transform:uppercase;text-align:center;line-height:.9;margin:0;font-size:clamp(42px,15vw,78px);letter-spacing:.05em;
+  background:linear-gradient(100deg,#fff 18%,var(--magenta) 45%,var(--gold) 66%,var(--cyan) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(176,140,255,.5))}
+.tagline{font-size:14px;font-weight:600;color:#d9cdf5;text-align:center;max-width:34ch;line-height:1.35;margin:0;text-wrap:balance}
+#worlds{width:100%;max-width:420px;display:flex;flex-direction:column;gap:11px}
+.world h2{margin:0 0 4px;display:flex;justify-content:space-between;font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.world h2 span{color:var(--muted);letter-spacing:.04em}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lvl{height:44px;border-radius:11px;background:var(--panel);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--display);font-weight:800;font-size:17px;line-height:1}
+.stars{display:flex;gap:2px;height:9px}.stars svg{width:9px;height:9px}
+.lvl.locked{opacity:.35;border-style:dashed}
+.lvl.next{background:color-mix(in srgb,var(--c) 28%,var(--panel));border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.foot{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex:none}
+.foot button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;letter-spacing:.08em}
+
+/* The solved panel leaves the glowing board in view. */
+#win{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:4;max-width:536px;margin:0 auto;border-radius:20px;background:rgba(21,14,54,.96);border:1.5px solid var(--gold);
+  padding:14px 16px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;box-shadow:0 0 30px rgba(255,210,61,.25);animation:rise .35s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+#win h3{margin:0;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+#win p{margin:0;font-size:13.5px;font-weight:600;color:#cfc4f2;grid-column:1/-1}
+#win-stars{display:flex;gap:4px}#win-stars svg{width:32px;height:32px}
+#win .btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}
+.big{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.1em;text-transform:uppercase;min-height:50px;border-radius:13px;border:1px solid var(--line);background:var(--panel-2)}
+.big.primary{background:linear-gradient(100deg,#5a3ae0,#b0288f);border-color:var(--violet)}
+@media (prefers-reduced-motion:reduce){#win{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud"><button class="hbtn" id="b-back">‹ Levels</button><div id="h-name"></div><div id="h-moves"></div></header>
+  <main id="stage"><canvas id="field" aria-label="Puzzle board"></canvas></main>
+  <div id="tip"></div>
+  <footer id="dock"><button id="b-undo">Undo</button><button id="b-reset">Reset</button><button id="b-hint">Hint</button></footer>
+  <section id="win" hidden><h3 id="win-title">All alight</h3><div id="win-stars"></div><p id="win-sub"></p>
+    <div class="btns"><button class="big" id="b-replay">Replay</button><button class="big primary" id="b-next">Next puzzle</button></div></section>
+  <section class="screen" id="scr-title">
+    <a class="home" id="a-home" href="../index.html" hidden>‹ All games</a>
+    <h1 class="logo">Prismway</h1>
+    <p class="tagline">Turn the mirrors and bring sunlight to every crystal. No timer, no rush.</p>
+    <div id="worlds"></div>
+    <div class="foot"><button id="b-sound">Sound: on</button><span id="version"></span></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Prismway — a light puzzle set in the Riftwardens world. No external assets.
+   ===================================================================== */
+
+/* ENGINE-START  (tools/make-prismway-levels.js reads this block to build and check the puzzles)
+   A board is a list of rows. One character per tile:
+     .  empty          #  wall              > v < ^  the Sun Core and the way it shines
+     m  mirror "/"     n  mirror "\"        F f      fixed mirrors "/" and "\"
+     s  splitter "/"   S  splitter "\"      p P      prism, and prism with its side colors swapped
+     w  clear crystal, lit by any light     r y b    magenta, gold and cyan crystals, lit by that color only
+     1 2 3  warp gates, in pairs
+   Directions: 0 right, 1 down, 2 left, 3 up. Colors: 0 white, 1 magenta, 2 gold, 3 cyan. */
+const Engine = (() => {
+  const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], SLASH = [3, 2, 1, 0], BACK = [1, 0, 3, 2], TURN = 'mnsSpP', GEMS = 'wryb';
+  function parse(rows) {
+    const h = rows.length, w = rows[0].length, cells = [], turn = [], gems = [], warps = {}; let sun = null;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const ch = rows[y][x], i = y * w + x, c = { ch, x, y, i, t: 0, v: 0, slot: -1 }; cells.push(c);
+      if (ch === '#') c.t = 1;
+      else if ('>v<^'.includes(ch)) { c.t = 2; sun = { i, dir: '>v<^'.indexOf(ch) }; }
+      else if ('mnFf'.includes(ch)) { c.t = 3; c.v = ch === 'n' || ch === 'f' ? 1 : 0; }
+      else if ('sS'.includes(ch)) { c.t = 4; c.v = ch === 'S' ? 1 : 0; }
+      else if ('pP'.includes(ch)) { c.t = 5; c.v = ch === 'P' ? 1 : 0; }
+      else if (GEMS.includes(ch)) { c.t = 6; c.v = GEMS.indexOf(ch); c.slot = gems.length; gems.push(i); }
+      else if ('123'.includes(ch)) { c.t = 7; (warps[ch] ||= []).push(i); }
+      if (TURN.includes(ch)) { c.slot = turn.length; turn.push(i); }
+    }
+    for (const k in warps) { const [a, b] = warps[k]; if (b != null) { cells[a].to = b; cells[b].to = a; } }
+    return { w, h, cells, turn, gems, sun };
+  }
+  const start = B => B.turn.reduce((m, i, k) => m | B.cells[i].v << k, 0);
+  // Follow the light. state is a bit per turnable piece. Returns a bit per lit crystal; fills paths with beams to draw.
+  function trace(B, state, paths) {
+    const { w, h, cells } = B, seen = new Uint8Array(w * h * 16), stack = [[B.sun.i, B.sun.dir, 0]]; let lit = 0;
+    while (stack.length) {
+      let [i, d, c] = stack.pop(), x = cells[i].x, y = cells[i].y; let seg = paths && { c, pts: [x, y] };
+      for (;;) {
+        const nx = x + DX[d], ny = y + DY[d];
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) { if (seg) seg.pts.push(x + DX[d] * 0.5, y + DY[d] * 0.5); break; }
+        x = nx; y = ny; i = y * w + x; const q = cells[i], t = q.t;
+        if (t === 1 || t === 2) { if (seg) seg.pts.push(x - DX[d] * 0.5, y - DY[d] * 0.5); break; }
+        const k = i * 16 + d * 4 + c; if (seen[k]) { if (seg) seg.pts.push(x, y); break; } seen[k] = 1;
+        if (t === 0) continue;
+        const v = q.slot >= 0 && t !== 6 ? state >> q.slot & 1 : q.v;
+        if (t === 3) { if (seg) seg.pts.push(x, y); d = (v ? BACK : SLASH)[d]; }
+        else if (t === 4) { stack.push([i, (v ? BACK : SLASH)[d], c]); }
+        else if (t === 5) { if (c === 0) { stack.push([i, (d + 3) % 4, v ? 3 : 1], [i, (d + 1) % 4, v ? 1 : 3]); if (seg) { seg.pts.push(x, y); paths.push(seg); seg = { c: 2, pts: [x, y] }; } c = 2; } }
+        else if (t === 6) { if (q.v === 0 || q.v === c) lit |= 1 << q.slot; }
+        else if (t === 7) { if (seg) { seg.pts.push(x, y); paths.push(seg); } i = q.to; x = cells[i].x; y = cells[i].y; if (seg) seg = { c, pts: [x, y] }; }
+      }
+      if (seg) paths.push(seg);
+    }
+    return lit;
+  }
+  const all = B => (1 << B.gems.length) - 1;
+  const bits = n => { let k = 0; while (n) { n &= n - 1; k++; } return k; };
+  // Every arrangement that lights every crystal. Boards have at most 13 turnable pieces, so trying them all is quick.
+  function solutions(B) { const out = [], goal = all(B); for (let s = 0; s < 1 << B.turn.length; s++) if (trace(B, s) === goal) out.push(s); return out; }
+  function closest(sols, state) { let best = -1, bd = 99; for (const s of sols) { const d = bits(s ^ state); if (d < bd) { bd = d; best = s; } } return { state: best, taps: bd }; }
+  return { parse, start, trace, all, bits, solutions, closest };
+})();
+/* ENGINE-END */
+
+/* LEVELS-START  (written by tools/make-prismway-levels.js) */
+const LEVELS = [
+  "..wm./.#.../...n</...../.....",
+  "...../w..../...../mm.../#^...",
+  "..v#./.mn../n..../...../.m.ww/....#",
+  ".v#../nn.../...../.#.../...m./m.w.w",
+  "mn###/w...n/...../.mm../w..../..^..",
+  "..nm./...n</.n..#/...m./wwn../.##..",
+  "....../.#..mw/..nwn./..mm../.m..##/m.#w../...^..",
+  "#....n/...n##/....n./.nw..</.w#..w/mn..../m....n",
+  ".#.mm./.#..../>mw.##/.nn..m/.....w/..m.wn/#.n...",
+  "n..wm./..n.n</..w#../.m...#/m.n#w./....../n.##.m",
+  "..#.v#/...mn./#..mn./....mm/#.nn.w/..##.w/ww...n/...m.n",
+  "n..#nw/....mm/.....w/..#.#w/..n.../#mnmwn/#.#mm./....^.",
+  ".....#/....../....#./...nws/.w...m/...^..",
+  ".w..../....#./.mn..#/....../..Sw../..^...",
+  "w....#/mw.ws./....../..#.../..n.m</.#.m..",
+  "..#.../Sww.../w...../S....#/m...n./.#..m</...m..",
+  "..#.../..#.../m#.w../....../..n.m./.wSsnw/....^.",
+  ".m..m./#...m</....m./wS..../.s.w../.w#.##/......",
+  "#.#..s/..m.w./wm..w./..#.../ws..../..#mn./.m.s.<",
+  "..n.sw/....w./.#w.../..mS.</.n...#/mw.n../S###..",
+  "#ns..w/...nm./...##./>mwn#./.w...#/.s.m../..w...",
+  "....v./m#.#ns/..mwn./#...../#.w..w/m..#../.w..S./..m..S",
+  ".#..../...n../m#..#./#..#m./nwnws./S.w.S./nwm#mw/^.....",
+  ".#S#../.#n..w/.ss.#./..w..#/..nwnm/.w#.../n.s.n./^.wn..",
+  "...nb./>..p.m/....#./..#..y/....../...r..",
+  ".....#/.y..../.nm.../.bp..r/....../.#^...",
+  "....v#/#.r.../....../.nP.n./#y.m../b.n...",
+  "....../..nbn</y.P.n./.#..../....../.nr#../..r..#",
+  "...y#./r..P.m/...w../....../..#mmb/..m.../#...^.",
+  "...#../..nym./#...y./.n..../n.P..b/....m./r.^#..",
+  ".v..../n..#n./.w..../b.m.../.npm.#/..m.r./.#.y#.",
+  "s..wm#/.#.n../..n.../.r..pb/m....m/.y..nm/..##^.",
+  "....s./.#.n../y..#../mm...#/#...nr/bprn../.^.Sn.",
+  ".b..../...#ny/#..m.m/.sb.pn/....n</.m..../..#rS#/...r..",
+  ".#..m./..y.#./.mn###/.nm..s/..Syy./r...../m.Pm../..^bn.",
+  ">..mn#/#...nb/.r..../#....#/.mrPS./..my.#/y.m.../..mm.m",
+  "....1./..nm.#/#...../.m..../#.ww../>.n..1/......",
+  "....#v/....../....m./.1n..n/..w.#./..m..w/1#....",
+  ".##.../.....1/>m.1../#mwmm./...w../.#.mw./......",
+  "n.1.../..m.m./....m</.w.m../#.#w../#..w../.m.1#./......",
+  "...#sm/.1w..n/....m</..n1../n.wm#./...#../..w.../...#..",
+  "...v#./..S..#/..#mSw/...n.1/....w./.#...m/w..n../#.1.n.",
+  "....v../w...2.#/..2..../..mwm#./.1m.nm./ww....#/mS1.#.#/....m..",
+  "#..v.2./wws1#.#/..w#..m/..mm.../..1mw../..mns../..2...#/.....#.",
+  ">.1#.../.2.wm../#.#Smn./....n2./...#Sw./....w.n/.....##/.w1.n..",
+  "1.m...#/n...2../.....##/..n...#/2..wm#./n....ww/...nn../1w.sn../.#.^...",
+  "v#w..../1nw..../#.w..../....m.#/.#w..#./nm...../w..##1./..mm2.n/.2.msm.",
+  ".....v./..#..m2/Sn...../.#....n/#.#.nm#/.....w./#.1nwn./2wnw.s./.#.w1..",
+  "...v.../...sm#./......./..#..1./S.m...r/..r...#/1.n.pb./.y..n..",
+  "....v.#/b..SP.r/.n.mm.1/....n.m/......b/..1..y./....#../...#...",
+  "n.....m/y..r.#./..n...n/1...1#./bwps.../......./.S...../..^#..#",
+  "...#m.y/......y/.....mn/#....1./.1...#./.Sm#.f./bpym.n./.^.r...",
+  "1m.s.y./m...#../.fym.m./#....../..#bn.1/.#..mP</.....r./...b...",
+  "#.#.b#./#....../y...yn./..1ns.b/.rn..mf/>..p..n/.n..#../...1...",
+  "b2.Sr../...r.y./..2.m../..m..Pf/..mSn.n/......m/...#.../.##1..#/m..^r1#",
+  ".....y./..n..../.#.2r../.n...1#/1w.s.../mPf..../Smwn..b/m...2../.#^#n##",
+  "2..wn../....1../.##r.#./#2S.m../1.....n/....Sb./.n..p.</.mbmF##/.y.m...",
+  ".#..v.r/n#n..1./....msp/....1pm/2rm..sb/F.y#nnf/...2..#/..y.y##/...n...",
+  "n.pvr../1.S.P2./.#mFb../n.2m.../1##y..#/...y..#/.bbn.../S..nf../..#.#nm",
+  ".#rs..#/...1.2y/1..##../.F.b.../.b.##.#/......./n2..fbm/nsmmnp./.m.pSw<"
+];
+/* LEVELS-END */
+
+const WORLDS = [
+  { name: 'Mirror Hall',    color: '#3df5ff', sky: ['#070a2c', '#160a40'], haze: ['#1fd6ff', '#7a3dff'], tip: 'Tap a mirror to turn it. Light every crystal.' },
+  { name: 'Split Light',    color: '#8dff5a', sky: ['#07180f', '#170f3c'], haze: ['#8dff5a', '#3d7aff'], tip: 'Splitters send light two ways: straight on, and off to the side.' },
+  { name: 'Prism Gardens',  color: '#ff7ad9', sky: ['#160624', '#2a0a3c'], haze: ['#ff3df0', '#ffd23d'], tip: 'A prism breaks white light into three. Match each crystal to its color.' },
+  { name: 'Warp Gates',     color: '#b08cff', sky: ['#0a0828', '#20104a'], haze: ['#b08cff', '#3df5ff'], tip: 'Light that enters a gate leaves from its twin, still going the same way.' },
+  { name: 'Heart of Light', color: '#ffb03d', sky: ['#1a0a14', '#2c0e30'], haze: ['#ff7a2e', '#ff3df0'], tip: 'Everything at once. Take your time.' },
+];
+const PER = 12;
+
+// ---------- helpers ----------
+const TAU = Math.PI * 2, $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- state ----------
+const SAVE_KEY = 'prismway.save.v1', MUTE_KEY = 'riftwardens.mute.v1';   // sound setting is shared across the arcade
+const save = Object.assign({ stars: {}, cur: null }, store.get(SAVE_KEY, {}));
+const keep = () => store.set(SAVE_KEY, save);
+const game = { phase: 'title', n: 1, B: null, state: 0, first: 0, sols: [], par: 0, moves: 0, hints: 0, history: [], lit: 0, paths: [], spin: [], glow: [], wonT: 0, hintT: 0, hintAt: -1, fx: [] };
+const unlocked = n => n <= 3 || (n - 1) % PER === 0 && doneIn(Math.floor((n - 1) / PER) - 1) >= 6 || save.stars[n - 1] > 0 || save.stars[n - 2] > 0 && (n - 1) % PER > 1;
+function doneIn(w) { let k = 0; for (let i = 1; i <= PER; i++) if (save.stars[w * PER + i] > 0) k++; return k; }
+
+function open(n) {
+  const L = LEVELS[n - 1], B = Engine.parse(L.split('/'));
+  Object.assign(game, { phase: 'play', n, B, first: Engine.start(B), moves: 0, hints: 0, history: [], lit: 0, fx: [], hintAt: -1, glow: B.gems.map(() => 0) });
+  game.state = game.first; game.sols = Engine.solutions(B); game.par = Engine.closest(game.sols, game.first).taps;
+  if (save.cur && save.cur.n === n && save.cur.board === L) { game.state = save.cur.state; game.moves = save.cur.moves; game.hints = save.cur.hints; }
+  game.spin = B.turn.map((_, k) => (game.state >> k & 1) * 90);
+  const w = WORLDS[Math.floor((n - 1) / PER)], first = (n - 1) % PER < 2; $('h-name').innerHTML = `Puzzle ${n}<small>${w.name}</small>`; $('tip').textContent = first ? w.tip : '';
+  $('win').hidden = true; $('scr-title').hidden = true; $('dock').style.visibility = ''; bgDirty = true; resize(); shine(true); sync();
+}
+function shine(quiet) {
+  game.paths = []; const was = game.lit; game.lit = Engine.trace(game.B, game.state, game.paths); const fresh = game.lit & ~was;
+  if (!quiet) for (let k = 0, j = 0; k < game.B.gems.length; k++) if (fresh >> k & 1) { chime(Engine.bits(game.lit), j++ * 0.07); const c = game.B.cells[game.B.gems[k]]; sparkle(c.x, c.y, GEM[c.v]); }
+  return game.lit === Engine.all(game.B);
+}
+function turn(slot, hinted) {
+  if (game.phase !== 'play') return;
+  if (!hinted) game.history.push(slot); else game.history = [];
+  game.state ^= 1 << slot; game.moves++; game.hintAt = -1; click();
+  const c = game.B.cells[game.B.turn[slot]]; if (hinted) sparkle(c.x, c.y, '#ffd23d');
+  const won = shine(); save.cur = won ? null : { n: game.n, board: LEVELS[game.n - 1], state: game.state, moves: game.moves, hints: game.hints }; keep(); sync(); if (won) solved();
+}
+function solved() {
+  game.phase = 'won'; game.wonT = 0; $('dock').style.visibility = 'hidden'; $('tip').textContent = '';
+  const extra = game.moves - game.par, s = game.hints ? (game.hints === 1 ? 2 : 1) : extra <= 2 ? 3 : extra <= game.par + 6 ? 2 : 1, last = game.n === LEVELS.length;
+  save.stars[game.n] = Math.max(save.stars[game.n] | 0, s); save.cur = null; keep(); fanfare(); for (const c of game.B.gems.map(i => game.B.cells[i])) sparkle(c.x, c.y, GEM[c.v], 14);
+  setTimeout(() => {
+    if (game.phase !== 'won') return;
+    $('win-title').textContent = last ? 'Last one lit' : 'All alight'; $('win-stars').innerHTML = [1, 2, 3].map(i => star(i <= s)).join('');
+    const t = n => `${n} ${n === 1 ? 'tap' : 'taps'}`;
+    $('win-sub').textContent = game.hints ? `Solved with ${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}. Solve it without one for three stars.` : s === 3 ? `Solved in ${t(game.moves)}. The shortest way is ${t(game.par)}.` : `Solved in ${t(game.moves)}. Use ${game.par + 2} or fewer for three stars.`;
+    $('b-next').textContent = last ? 'All puzzles' : 'Next puzzle'; $('win').hidden = false;
+  }, 900);
+}
+function hint() {
+  if (game.phase !== 'play') return; const to = Engine.closest(game.sols, game.state), diff = to.state ^ game.state; let slot = 0;
+  while (!(diff >> slot & 1)) slot++; game.hints++; turn(slot, true); if (game.phase === 'play') $('tip').textContent = to.taps - 1 === 1 ? 'One more turn to go.' : `That one is right now. ${to.taps - 1} more to turn.`;
+}
+
+/* =====================================================================
+   Sound: soft bells, no audio files.
+   ===================================================================== */
+let ac = null, master = null, muted = !!store.get(MUTE_KEY, false);
+function audioInit() { if (muted) return; try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.22; master.connect(ac.destination); } if (ac.state !== 'running') ac.resume(); } catch { ac = null; } }
+function bell(f, dur, vol, delay) {
+  if (!ac || muted || ac.state !== 'running') return; const t = ac.currentTime + (delay || 0);
+  for (const [m, v] of [[1, 1], [2.01, 0.35], [3.98, 0.12]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur / Math.sqrt(m)); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); }
+}
+const NOTES = [0, 4, 7, 11, 14, 16, 19];
+const click = () => bell(196, 0.16, 0.22), chime = (k, d) => bell(392 * 2 ** (NOTES[Math.min(6, k - 1)] / 12), 1.1, 0.4, d), fanfare = () => [0, 4, 7, 12, 16].forEach((s, i) => bell(392 * 2 ** (s / 12), 1.6, 0.34, 0.15 + i * 0.1));
+
+/* =====================================================================
+   Drawing. The board is drawn in tile units.
+   ===================================================================== */
+const canvas = $('field'), ctx = canvas.getContext('2d'), bg = document.createElement('canvas');
+const BEAM = ['#fff3cf', '#ff3df0', '#ffc21f', '#2fe9ff'], GEM = ['#f4efff', '#ff3df0', '#ffd23d', '#3df5ff'];
+let S = 50, ox = 0, oy = 0, dpr = 1, viewW = 0, viewH = 0, bgDirty = true, time = 0;
+const glows = new Map();
+function glow(g, x, y, r, color, a) {
+  let c = glows.get(color);
+  if (!c) { c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, rgba(color, 0.95)); gr.addColorStop(0.3, rgba(color, 0.4)); gr.addColorStop(1, rgba(color, 0)); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); glows.set(color, c); }
+  const was = g.globalAlpha; g.globalCompositeOperation = 'lighter'; g.globalAlpha = was * clamp(a, 0, 1); g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = was; g.globalCompositeOperation = 'source-over';
+}
+function poly(g, p) { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); }
+function ngon(g, n, r, rot) { g.beginPath(); for (let i = 0; i < n; i++) { const a = (rot || 0) + i / n * TAU; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }
+function disc(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, TAU); }
+function resize() {
+  const r = canvas.getBoundingClientRect(); if (!r.width || !r.height || !game.B) return; dpr = Math.min(window.devicePixelRatio || 1, 3); viewW = r.width; viewH = r.height;
+  canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr); S = Math.min((viewW - 20) / game.B.w, (viewH - 12) / game.B.h, 84); ox = (viewW - S * game.B.w) / 2; oy = (viewH - S * game.B.h) * 0.36; bgDirty = true;
+}
+const tiles = g => g.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy);
+function backdrop() {
+  bgDirty = false; bg.width = canvas.width; bg.height = canvas.height; const g = bg.getContext('2d'), w = WORLDS[Math.floor((game.n - 1) / PER)], X = bg.width, Y = bg.height, rnd = mulberry(game.n * 31), B = game.B;
+  const s = g.createLinearGradient(0, 0, 0, Y); s.addColorStop(0, '#0a0618'); s.addColorStop(0.12, w.sky[0]); s.addColorStop(0.88, w.sky[1]); s.addColorStop(1, '#0a0618'); g.fillStyle = s; g.fillRect(0, 0, X, Y);
+  for (let i = 0; i < 90; i++) { g.fillStyle = rgba('#ffffff', 0.15 + rnd() * 0.4); const q = (0.5 + rnd()) * dpr; g.fillRect(rnd() * X, rnd() * Y, q, q); }
+  tiles(g); glow(g, B.w * 0.2, B.h * 0.25, B.w * 0.8, w.haze[0], 0.2); glow(g, B.w * 0.8, B.h * 0.8, B.w * 0.8, w.haze[1], 0.2);
+  for (const c of B.cells) {
+    if (c.t === 1) { g.beginPath(); g.roundRect(c.x + 0.04, c.y + 0.04, 0.92, 0.92, 0.14); const q = g.createLinearGradient(0, c.y, 0, c.y + 1); q.addColorStop(0, '#4a3d78'); q.addColorStop(1, '#1c1438'); g.fillStyle = q; g.fill(); g.lineWidth = 0.03; g.strokeStyle = '#8a78c8'; g.stroke(); poly(g, [c.x + 0.3, c.y + 0.5, c.x + 0.5, c.y + 0.3, c.x + 0.7, c.y + 0.5, c.x + 0.5, c.y + 0.7]); g.strokeStyle = 'rgba(138,120,200,.6)'; g.stroke(); }
+    else { g.beginPath(); g.roundRect(c.x + 0.04, c.y + 0.04, 0.92, 0.92, 0.14); g.fillStyle = 'rgba(255,255,255,.04)'; g.fill(); g.lineWidth = 0.018; g.strokeStyle = rgba(w.color, 0.16); g.stroke(); }
+    if (c.slot >= 0 && c.t !== 6) { disc(g, c.x + 0.5, c.y + 0.5, 0.42); g.fillStyle = 'rgba(20,13,51,.9)'; g.fill(); g.lineWidth = 0.035; g.strokeStyle = rgba(w.color, 0.75); g.stroke(); }   // a ring means "you can turn this"
+  }
+}
+function drawSun(g, dir, t) {
+  glow(g, 0, 0, 0.95 + Math.sin(t * 2) * 0.06, '#ffd23d', 0.9); g.save(); g.rotate(t * 0.4); g.fillStyle = '#ffb03d'; for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); poly(g, [0.27, -0.07, 0.42, 0, 0.27, 0.07]); g.fill(); } g.restore();
+  disc(g, 0, 0, 0.25); g.fillStyle = '#fff6cf'; g.fill(); g.lineWidth = 0.05; g.strokeStyle = '#ffd23d'; g.stroke(); g.save(); g.rotate(dir * Math.PI / 2); poly(g, [0.15, 0, -0.06, 0.11, -0.06, -0.11]); g.fillStyle = '#b85a00'; g.fill(); g.restore();
+}
+function drawMirror(g, deg, fixed) {      // 0 degrees is "/"
+  g.save(); g.rotate((deg - 45) * Math.PI / 180); if (fixed) { g.fillStyle = '#6a5ca8'; g.fillRect(-0.44, -0.11, 0.1, 0.22); g.fillRect(0.34, -0.11, 0.1, 0.22); }
+  g.beginPath(); g.roundRect(-0.37, -0.065, 0.74, 0.13, 0.05); const q = g.createLinearGradient(0, -0.065, 0, 0.065); q.addColorStop(0, '#ffffff'); q.addColorStop(0.5, fixed ? '#a79bd6' : '#9fd8ff'); q.addColorStop(1, fixed ? '#5a4a8c' : '#4a7ad8'); g.fillStyle = q; g.fill(); g.lineWidth = 0.02; g.strokeStyle = 'rgba(255,255,255,.9)'; g.stroke(); g.restore();
+}
+function drawSplitter(g, deg) {
+  g.save(); g.rotate((deg - 45) * Math.PI / 180); for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(-0.37 + i * 0.193, -0.06, 0.15, 0.12, 0.03); g.fillStyle = i % 2 ? '#c9ffb0' : '#8dff5a'; g.fill(); } g.beginPath(); g.roundRect(-0.4, -0.1, 0.8, 0.2, 0.06); g.lineWidth = 0.022; g.strokeStyle = 'rgba(200,255,180,.75)'; g.stroke(); g.restore();
+}
+function drawPrism(g, deg) {              // the two side colors trade places as it flips
+  const f = Math.cos(deg * 2 * Math.PI / 180), k = Math.abs(f) < 0.12 ? 0.12 * Math.sign(f || 1) : f; g.save(); g.scale(k, 1); poly(g, [0, -0.33, 0.33, 0.24, -0.33, 0.24]); const q = g.createLinearGradient(-0.33, 0, 0.33, 0); q.addColorStop(0, '#ff3df0'); q.addColorStop(0.5, '#ffd23d'); q.addColorStop(1, '#3df5ff'); g.fillStyle = q; g.globalAlpha *= 0.9; g.fill(); g.globalAlpha = 1; g.lineWidth = 0.035; g.lineJoin = 'round'; g.strokeStyle = '#ffffff'; g.stroke(); poly(g, [0, -0.33, 0.07, 0.24, -0.33, 0.24]); g.fillStyle = 'rgba(255,255,255,.25)'; g.fill(); g.restore();
+}
+// Each crystal color has its own shape, so color is never the only clue.
+const SHAPE = [[8, 0.29, Math.PI / 8], [4, 0.33, 0], [6, 0.31, Math.PI / 6], [3, 0.35, -Math.PI / 2]];
+function drawGem(g, v, a, t) {
+  const col = GEM[v], [n, r, rot] = SHAPE[v]; if (a > 0.01) glow(g, 0, 0, 0.62 + Math.sin(t * 3) * 0.04, col, a * 0.95);
+  g.save(); g.scale(1 + a * 0.08, 1 + a * 0.08); ngon(g, n, r, rot); g.fillStyle = a > 0.01 ? rgba(col, 0.25 + a * 0.75) : 'rgba(10,6,24,.75)'; g.fill(); g.lineWidth = 0.06; g.lineJoin = 'round'; g.strokeStyle = a > 0.5 ? '#ffffff' : col; g.stroke(); ngon(g, n, r * 0.48, rot); g.lineWidth = 0.03; g.strokeStyle = a > 0.5 ? 'rgba(255,255,255,.95)' : rgba(col, 0.55); g.stroke(); g.restore();
+}
+function drawGate(g, ch, t) { const col = { 1: '#b08cff', 2: '#5affc3', 3: '#ff8a5a' }[ch]; glow(g, 0, 0, 0.55, col, 0.55); for (let i = 0; i < 3; i++) { g.save(); g.rotate(t * (0.7 + i * 0.35) + i); g.beginPath(); g.ellipse(0, 0, 0.36 - i * 0.09, 0.27 - i * 0.07, 0, 0, TAU); g.lineWidth = 0.05; g.strokeStyle = i === 2 ? '#ffffff' : col; g.stroke(); g.restore(); } g.fillStyle = '#fff'; for (let i = 0; i < +ch; i++) { disc(g, (i - (ch - 1) / 2) * 0.14, 0.42, 0.04); g.fill(); } }
+function sparkle(x, y, color, n) { for (let i = 0; i < (n || 9); i++) { const a = rand(0, TAU), v = rand(0.5, 2.2); game.fx.push({ x: x + 0.5, y: y + 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: rand(0.4, 0.9), color }); } }
+
+function draw(dt) {
+  if (bgDirty) backdrop(); const g = ctx, B = game.B, t = STILL ? 0 : time; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(bg, 0, 0); tiles(g); g.lineCap = g.lineJoin = 'round';
+  const win = game.phase === 'won' ? Math.min(1, game.wonT * 2) : 0;
+  g.save(); g.translate(0.5, 0.5); g.globalCompositeOperation = 'lighter';
+  for (const s of game.paths) {
+    const line = () => { g.beginPath(); g.moveTo(s.pts[0], s.pts[1]); for (let i = 2; i < s.pts.length; i += 2) g.lineTo(s.pts[i], s.pts[i + 1]); }, c = BEAM[s.c];
+    line(); g.lineWidth = 0.3 + win * 0.1; g.strokeStyle = rgba(c, 0.13 + win * 0.08); g.stroke(); g.lineWidth = 0.14; g.strokeStyle = rgba(c, 0.5); g.stroke(); g.lineWidth = 0.05; g.strokeStyle = s.c ? rgba(c, 1) : '#ffffff'; g.stroke();
+    g.setLineDash([0.1, 0.9]); g.lineDashOffset = -t * 2.4; g.lineWidth = 0.09; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke(); g.setLineDash([]);
+  }
+  g.restore();
+  for (const c of B.cells) {
+    if (!c.t || c.t === 1) continue; g.save(); g.translate(c.x + 0.5, c.y + 0.5);
+    if (c.t === 2) drawSun(g, B.sun.dir, t); else if (c.t === 3) drawMirror(g, c.slot >= 0 ? game.spin[c.slot] : c.v * 90, c.slot < 0); else if (c.t === 4) drawSplitter(g, game.spin[c.slot]); else if (c.t === 5) drawPrism(g, game.spin[c.slot]); else if (c.t === 6) drawGem(g, c.v, game.glow[c.slot], t + c.i); else drawGate(g, c.ch, t);
+    g.restore();
+  }
+  for (const f of game.fx) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.95; f.vy *= 0.95; glow(g, f.x, f.y, 0.17, f.color, 1 - f.t / f.life); } game.fx = game.fx.filter(f => f.t < f.life);
+}
+
+/* =====================================================================
+   Interface
+   ===================================================================== */
+const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.1.8-5.3 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.9 9.4 9 8.6z" fill="${on ? '#ffd23d' : 'rgba(170,160,220,.24)'}"/></svg>`;
+function sync() { $('h-moves').innerHTML = `<b>${game.moves}</b> ${game.moves === 1 ? 'tap' : 'taps'}`; $('b-undo').disabled = !game.history.length; $('b-reset').disabled = game.state === game.first && !game.moves; }
+function showTitle() {
+  game.phase = 'title'; $('win').hidden = true; $('scr-title').hidden = false; const box = $('worlds'); box.innerHTML = ''; let next = save.cur ? save.cur.n : 1; if (!save.cur) while (next < LEVELS.length && save.stars[next] > 0) next++;
+  WORLDS.forEach((w, wi) => {
+    const sec = document.createElement('div'); let got = 0; for (let i = 1; i <= PER; i++) got += save.stars[wi * PER + i] | 0; sec.className = 'world'; sec.style.setProperty('--c', w.color); sec.innerHTML = `<h2>${w.name}<span>${got}/${PER * 3} ★</span></h2><div class="row"></div>`;
+    for (let i = 1; i <= PER; i++) { const n = wi * PER + i, ok = unlocked(n), s = save.stars[n] | 0, b = document.createElement('button'); b.id = 'lvl-' + n; b.className = 'lvl' + (ok ? '' : ' locked') + (n === next && ok ? ' next' : ''); b.disabled = !ok; b.setAttribute('aria-label', `Puzzle ${n}. ${ok ? s + ' of 3 stars' : 'Locked'}`); b.innerHTML = `<span>${n}</span>${ok ? `<div class="stars">${[1, 2, 3].map(k => star(k <= s)).join('')}</div>` : ''}`; b.addEventListener('click', () => { audioInit(); open(n); }); sec.lastChild.appendChild(b); }
+    box.appendChild(sec);
+  });
+  $('b-sound').textContent = 'Sound: ' + (muted ? 'off' : 'on'); if (window.Shell) Shell.applyUpdate();
+}
+canvas.addEventListener('pointerdown', ev => {
+  audioInit(); if (game.phase !== 'play') return; const r = canvas.getBoundingClientRect(), x = Math.floor((ev.clientX - r.left - ox) / S), y = Math.floor((ev.clientY - r.top - oy) / S), B = game.B;
+  if (x < 0 || y < 0 || x >= B.w || y >= B.h) return; const c = B.cells[y * B.w + x]; if (c.slot >= 0 && c.t !== 6) turn(c.slot);
+});
+$('b-undo').addEventListener('click', () => { if (game.phase !== 'play' || !game.history.length) return; const s = game.history.pop(); game.state ^= 1 << s; game.moves = Math.max(0, game.moves - 1); click(); shine(); save.cur = { n: game.n, board: LEVELS[game.n - 1], state: game.state, moves: game.moves, hints: game.hints }; keep(); sync(); });
+function restart() { save.cur = null; keep(); open(game.n); }
+$('b-reset').addEventListener('click', restart); $('b-replay').addEventListener('click', restart);
+$('b-hint').addEventListener('click', () => { audioInit(); hint(); });
+$('b-back').addEventListener('click', showTitle);
+$('b-next').addEventListener('click', () => { if (game.n === LEVELS.length) showTitle(); else open(game.n + 1); });
+$('b-sound').addEventListener('click', () => { muted = !muted; store.set(MUTE_KEY, muted); if (!muted) audioInit(); $('b-sound').textContent = 'Sound: ' + (muted ? 'off' : 'on'); });
+document.addEventListener('gesturestart', ev => ev.preventDefault()); document.addEventListener('contextmenu', ev => ev.preventDefault());
+new ResizeObserver(resize).observe($('stage'));
+
+let lastFrame = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0); lastFrame = now; time += dt;
+  if (game.B && game.phase !== 'title' && viewW) {
+    if (game.phase === 'won') game.wonT += dt;
+    game.spin.forEach((a, k) => { const to = (game.state >> k & 1) * 90; game.spin[k] = STILL ? to : a + (to - a) * Math.min(1, dt * 18); });
+    game.glow.forEach((a, k) => { game.glow[k] = a + ((game.lit >> k & 1) - a) * Math.min(1, dt * 9); });
+    draw(dt);
+  }
+  requestAnimationFrame(frame);
+}
+showTitle(); requestAnimationFrame(frame);
+// Inside the arcade, shell.js handles offline install and updates. Updates wait for the level map.
+if (window.Shell) { Shell.canReload = () => game.phase === 'title'; $('version').textContent = 'Version ' + Shell.VERSION; if (Shell.hosted) $('a-home').hidden = false; }
+// Test hook.
+window.__prism = { game, Engine, LEVELS, open, save, get S() { return [S, ox, oy]; } };
+</script>
+</body>
+</html>
