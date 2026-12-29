@@ -44,11 +44,21 @@ h1{margin:0;font-family:var(--display);font-weight:800;text-transform:uppercase;
 .foot{margin-top:5px}
 .prog{display:flex;min-height:34px;font-size:13px;font-weight:600;color:#cfc6f0;line-height:1.3}
 .play{display:block;text-align:center;margin-top:8px;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:#120a2a;background:var(--c);border-radius:11px;padding:10px 8px}
-#coffee{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);
-  color:var(--gold);text-decoration:none;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-#coffee[hidden]{display:none}
-#coffee svg{width:20px;height:20px}
-#coffee:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#extras{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.extra{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);
+  color:var(--ink);text-decoration:none;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+#coffee{color:var(--gold)}
+#coffee svg{width:19px;height:19px}
+[hidden]{display:none!important}
+.extra:focus-visible,.act:focus-visible,#code:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#move{position:fixed;inset:0;z-index:5;overflow-y:auto;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);background:rgba(10,6,24,.88)}
+.sheet{margin:auto;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;padding:20px 18px;border-radius:20px;border:1.5px solid var(--cyan);background:var(--panel)}
+.sheet h2{margin:0;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.05em;text-transform:uppercase;line-height:1}
+.sheet h3{margin:8px 0 0;font-size:15px;color:var(--cyan)}
+.sheet p{margin:0;font-size:15px;line-height:1.4;color:#d9d0ff}
+#move-note{min-height:42px;font-weight:600;color:var(--gold)}
+.act{min-height:48px;border:0;border-radius:12px;background:var(--cyan);color:#120a2a;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#code{width:100%;resize:none;border-radius:12px;border:1px solid var(--line);background:var(--void);color:var(--ink);padding:10px;font:16px/1.3 ui-monospace,Menlo,monospace;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 footer{text-align:center;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 </style>
 </head>
@@ -77,10 +87,27 @@ footer{text-align:center;font-family:var(--display);font-weight:700;font-size:12
         <div class="foot"><span class="prog" id="pr-prismway"></span><span class="play" id="pl-prismway">Play</span></div></div>
     </a>
   </main>
-  <a id="coffee" target="_blank" rel="noopener noreferrer" hidden>
+  <div id="extras">
+  <a id="coffee" class="extra" target="_blank" rel="noopener noreferrer" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12.5 3v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Buy me a coffee</a>
+    <button id="b-move" class="extra">Move progress</button>
+  </div>
   <footer id="version"></footer>
 </div>
+
+<section id="move" role="dialog" aria-modal="true" aria-labelledby="move-title" hidden>
+  <div class="sheet">
+    <h2 id="move-title">Move progress</h2>
+    <p>Take your stars, wins and saved games to another phone or another address.</p>
+    <h3>1. On the old one</h3>
+    <button class="act" id="b-copy">Copy my code</button>
+    <h3>2. On the new one</h3>
+    <textarea id="code" rows="3" placeholder="Paste your code here" aria-label="Progress code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <button class="act" id="b-load">Load this code</button>
+    <p id="move-note" role="status"></p>
+    <button class="extra" id="b-close">Close</button>
+  </div>
+</section>
 
 <script>
 'use strict';
@@ -108,12 +135,47 @@ function showProgress() {
 showProgress();
 addEventListener('pageshow', showProgress);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) showProgress(); });
+if (window.Shell) Shell.canReload = () => $('move').hidden;
 if (window.Shell) $('version').textContent = 'Version ' + Shell.VERSION;
 
 // ---------- support link: shown only when there is an address and a connection ----------
 const COFFEE = '';   // full address of the support page, for example 'https://buymeacoffee.com/name'
 function showCoffee() { const a = $('coffee'); if (COFFEE) a.href = COFFEE; a.hidden = !COFFEE || !navigator.onLine; }
 showCoffee(); addEventListener('online', showCoffee); addEventListener('offline', showCoffee);
+
+// ---------- move progress: one code holds every game's save ----------
+const SAVES = ['riftwardens.save.v1', 'riftwardens.best.v1', 'sunspark.save.v1', 'voidswarm.save.v1', 'voidswarm.run.v1', 'prismway.save.v1'], MARK = 'RIFT1.';
+const note = t => { $('move-note').textContent = t; };
+const hasProgress = () => SAVES.some(k => read(k));
+function makeCode() { const all = {}; for (const k of SAVES) { const v = read(k); if (v) all[k] = v; } return MARK + btoa(JSON.stringify(all)); }
+// Saves hold only numbers, true/false and short plain ids, so anything else is refused.
+const plain = v => v === null || typeof v === 'boolean' || typeof v === 'number' || (typeof v === 'string' ? /^[\w.#\/<>^-]*$/.test(v) : typeof v === 'object' && Object.keys(v).every(k => /^[\w-]*$/.test(k) && plain(v[k])));
+function readCode(text) {
+  try {
+    const t = text.replace(/\s+/g, ''); if (!t.startsWith(MARK)) return null;
+    const all = JSON.parse(atob(t.slice(MARK.length))), keys = Object.keys(all);
+    return keys.length && keys.every(k => SAVES.includes(k) && all[k] && typeof all[k] === 'object' && plain(all[k])) ? all : null;
+  } catch { return null; }
+}
+let sure = '';
+$('b-move').addEventListener('click', () => { sure = ''; $('code').value = ''; note(''); $('b-load').textContent = 'Load this code'; $('move').hidden = false; });
+$('b-close').addEventListener('click', () => { $('move').hidden = true; });
+$('b-copy').addEventListener('click', async () => {
+  if (!hasProgress()) return note('There is no progress here to copy yet.');
+  const code = makeCode();
+  try { await navigator.clipboard.writeText(code); note('Copied. Open the arcade in the new place, tap Move progress, and paste it there.'); }
+  catch { const c = $('code'); c.value = code; c.focus(); c.select(); note('Your code is in the box and selected. Copy it, then paste it in the new place.'); }
+});
+$('code').addEventListener('input', () => { sure = ''; $('b-load').textContent = 'Load this code'; });
+$('b-load').addEventListener('click', () => {
+  const text = $('code').value, all = readCode(text);
+  if (!all) return note(text.trim() ? 'That code is not complete. Copy it again and paste all of it.' : 'Paste your code in the box first.');
+  if (hasProgress() && sure !== text) { sure = text; $('b-load').textContent = 'Yes, replace it'; return note('This place already has progress. Loading the code replaces all of it.'); }
+  const before = SAVES.map(k => [k, localStorage.getItem(k)]);
+  try { for (const k of SAVES) { if (all[k]) localStorage.setItem(k, JSON.stringify(all[k])); else localStorage.removeItem(k); } }
+  catch { for (const [k, v] of before) try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} return note('This phone would not save it. Nothing was changed.'); }
+  sure = ''; $('code').value = ''; $('b-load').textContent = 'Load this code'; showProgress(); note('Done. Your progress is here.');
+});
 
 // ---------- drawing helpers ----------
 function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
@@ -243,7 +305,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let last = 0;
   requestAnimationFrame(function frame(now) { const dt = Math.min(0.04, (now - last) / 1000 || 0); last = now; for (const s of scenes) if (s.h) s.draw(dt); requestAnimationFrame(frame); });
 }
-document.addEventListener('contextmenu', ev => ev.preventDefault());
+document.addEventListener('contextmenu', ev => { if (ev.target.id !== 'code') ev.preventDefault(); });   // long-press must still offer Paste
 document.addEventListener('gesturestart', ev => ev.preventDefault());
 </script>
 </body>

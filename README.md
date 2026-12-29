@@ -22,6 +22,10 @@ Raise `VERSION` in `shell.js` with every release. Installed copies fetch pages f
 
 The `VERSION` comment at the top of `index.html` is only for copies installed before the front page existed (1.3). Keep it.
 
+## Moving progress
+
+Phones store saves separately for each web address. "Move progress" on the front page copies every game's save as one code to paste elsewhere. A new game's save keys must be added to `SAVES` in `index.html`.
+
 ## Prismway puzzles
 
 The 60 boards are built by `node tools/make-prismway-levels.js`, which uses the game's own light rules to prove each one can be solved. Add `--check` to test the current boards without changing them. Rebuilding replaces every board, so players' stars would no longer match.
