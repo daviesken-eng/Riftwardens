@@ -1,7 +1,7 @@
 {
-  "name": "Riftwardens",
-  "short_name": "Riftwardens",
-  "description": "Sci-fi fantasy tower defense. Hold the Sun Core through 25 waves and five bosses.",
+  "name": "Rift Arcade",
+  "short_name": "Rift Arcade",
+  "description": "Neon sci-fi fantasy games that play offline: Riftwardens tower defense and Sunspark brick breaker.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
